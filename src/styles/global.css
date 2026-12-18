@@ -43,10 +43,27 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
+  /* night theme (the /spells page) */
+  --night-bg-top: #1a1033;
+  --night-bg-bottom: #2d1b4e;
+  --night-ink: #f0eaff;
+  --night-ink-soft: #b8a8d9;
+  --night-surface: rgb(255 255 255 / 0.06);
+  --night-border: rgb(230 230 250 / 0.25);
+  --night-glow: #ffd700;
+  --night-accent: #c9a7ff;
+
   /* misc */
   --radius: 10px; /* the old menu's border-top-right-radius */
   --max-width: 72rem;
   --shadow-soft: 0 2px 12px rgb(31 41 51 / 0.08);
+}
+
+@font-face {
+  font-family: 'Bandito';
+  src: url('/fonts/bandito-vf.ttf') format('truetype-variations');
+  font-weight: 300 900;
+  font-display: swap;
 }
 
 /* reset-lite */
@@ -153,6 +170,39 @@ main {
 
 .skip-link:focus-visible {
   top: var(--space-2);
+}
+
+/* Night theme: the /spells page */
+body.night {
+  color: var(--night-ink);
+  background: linear-gradient(
+    180deg,
+    var(--night-bg-top) 0%,
+    var(--night-bg-bottom) 100%
+  );
+}
+
+body.night h1,
+body.night h2,
+body.night h3 {
+  color: var(--night-ink);
+}
+
+body.night a {
+  color: var(--night-accent);
+}
+
+body.night a:hover {
+  color: var(--night-ink);
+}
+
+body.night footer {
+  color: var(--night-ink-soft);
+  border-top-color: var(--night-border);
+}
+
+body.night :focus-visible {
+  outline-color: var(--night-glow);
 }
 
 /* Immersive (waves homepage): full-bleed main, nav overlaid and hidden

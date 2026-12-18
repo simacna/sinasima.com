@@ -9,9 +9,11 @@ interface Props {
   /** Full-bleed page: no main padding or footer, nav overlaid and hidden
    *  until hover or keyboard focus. Used by the waves homepage. */
   immersive?: boolean;
+  /** 'night' gives the page the starry spellbook look (see global.css). */
+  theme?: 'night';
 }
 
-const { title, description, immersive = false } = Astro.props;
+const { title, description, immersive = false, theme } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -31,7 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary" />
     <meta name="generator" content={Astro.generator} />
   </head>
-  <body class:list={{ immersive }}>
+  <body class:list={[{ immersive }, theme]}>
     <a href="#main" class="skip-link">Skip to content</a>
     <Nav />
     <main id="main">

@@ -1,0 +1,290 @@
+---
+/**
+ * The Spellbook: privacy knowledge, gamified. Phase 1 holds the
+ * Whispering Orb (what any site sees instantly); the aura, the
+ * data-broker adventure, and the badge spellbook arrive next.
+ * Everything runs in the visitor's browser; nothing is collected.
+ */
+import Base from '../layouts/Base.astro';
+
+// Build-time star field: fixed per deploy, which suits a night sky.
+const stars = Array.from({ length: 48 }, () => ({
+  x: Math.round(Math.random() * 100),
+  y: Math.round(Math.random() * 100),
+  delay: (Math.random() * 5).toFixed(2),
+  size: (0.5 + Math.random() * 0.8).toFixed(2),
+}));
+
+const sealed = [
+  {
+    sigil: '🌊',
+    name: 'Your magical aura',
+    tease:
+      'the waves, seeded by your browser fingerprint — a pattern that is probably yours alone, which is exactly the problem',
+  },
+  {
+    sigil: '🗝️',
+    name: 'Escape the data brokers',
+    tease:
+      'a choose-your-own-adventure through the dungeons where your data is bought and sold',
+  },
+  {
+    sigil: '📖',
+    name: 'The spellbook',
+    tease:
+      'collect a counter-spell for every lesson you finish — badges kept only in your own browser',
+  },
+];
+---
+
+<Base
+  title="Spells — Sina Sima"
+  description="Privacy magic: interactive spells that show what the internet knows about you, from a Google privacy engineer."
+  theme="night"
+>
+  <div class="sky" aria-hidden="true">
+    {
+      stars.map((star) => (
+        <span
+          class="star"
+          style={`left:${star.x}%; top:${star.y}%; animation-delay:${star.delay}s; font-size:${star.size}rem`}
+        >
+          ✦
+        </span>
+      ))
+    }
+  </div>
+
+  <header class="invocation">
+    <h1>The Spellbook</h1>
+    <p class="subtitle">
+      By day I'm a privacy engineer at Google, guarding secrets at scale. Here
+      I'll teach you the counter-spells: how the internet watches, and how to
+      watch it back.
+    </p>
+    <p class="vow">
+      ⭑ This site keeps the vow it teaches: <strong
+        >zero trackers, zero cookies, zero analytics</strong
+      >. Every spell runs in your own browser, and nothing you see here leaves
+      it. ⭑
+    </p>
+  </header>
+
+  <section class="orb" id="whispering-orb" aria-labelledby="orb-heading">
+    <h2 id="orb-heading">🔮 The Whispering Orb</h2>
+    <p>
+      You clicked no permission prompts. You told this page nothing. And yet —
+      the orb already knows things. Everything it reveals below is what
+      <em>every</em> website you visit can read the instant you arrive.
+    </p>
+    <button type="button">Gaze into the orb</button>
+    <ul class="whispers" aria-live="polite"></ul>
+    <div class="lesson" hidden>
+      <h3>The lesson behind the magic</h3>
+      <p>
+        None of this needed your consent, because your browser offers it freely
+        to every page — it's how sites adapt to your screen, language and clock.
+        The dark art is that, combined, these mundane details form a <strong
+          >fingerprint</strong
+        > distinctive enough to follow you from site to site with no cookies at all.
+        That spell is called <em>browser fingerprinting</em>, and it's the
+        subject of the next page of this book: your magical aura.
+      </p>
+      <p>
+        A first counter-spell, free of charge: browsers like Firefox and Safari
+        blur some of these whispers on purpose, and extensions like uBlock
+        Origin silence the scripts that listen for them.
+      </p>
+    </div>
+  </section>
+
+  <section class="sealed-section" aria-labelledby="sealed-heading">
+    <h2 id="sealed-heading">Spells still being inscribed</h2>
+    <ul class="scrolls">
+      {
+        sealed.map((spell) => (
+          <li>
+            <span class="sigil" aria-hidden="true">
+              {spell.sigil}
+            </span>
+            <strong>{spell.name}</strong> — {spell.tease}. <em>Soon.</em>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { mountWhispers } from '../components/viz/Whispers';
+  import { initSparkles } from '../components/viz/Sparkles';
+
+  const orb = document.getElementById('whispering-orb');
+  if (orb) mountWhispers(orb);
+  initSparkles();
+</script>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    color: var(--night-glow);
+    animation: twinkle 4s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star {
+      animation: none;
+      opacity: 0.5;
+    }
+  }
+
+  .invocation {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: var(--space-12) 0 var(--space-8);
+    text-align: center;
+  }
+
+  h1,
+  h2 {
+    font-family: 'Bandito', var(--font-body);
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: clamp(var(--text-3xl), 7vw, 4.5rem);
+    margin: 0;
+    text-shadow: 0 0 30px rgb(201 167 255 / 0.5);
+  }
+
+  .subtitle {
+    font-size: var(--text-lg);
+    color: var(--night-ink-soft);
+  }
+
+  .vow {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    background: var(--night-surface);
+    border: 1px solid var(--night-border);
+    border-radius: var(--radius);
+  }
+
+  section {
+    max-width: 44rem;
+    margin: 0 auto var(--space-12);
+    padding: var(--space-6);
+    background: var(--night-surface);
+    border: 1px solid var(--night-border);
+    border-radius: var(--radius);
+  }
+
+  .orb button {
+    padding: var(--space-3) var(--space-6);
+    font-family: inherit;
+    font-size: var(--text-lg);
+    color: var(--night-bg-top);
+    cursor: pointer;
+    background: var(--night-glow);
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: 0 0 24px rgb(255 215 0 / 0.35);
+    transition: transform 0.2s;
+  }
+
+  .orb button:hover:not(:disabled) {
+    transform: scale(1.04);
+  }
+
+  .orb button:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+
+  .whispers {
+    padding: 0;
+    list-style: none;
+  }
+
+  .whispers :global(li) {
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-2);
+    overflow-wrap: anywhere;
+    background: rgb(0 0 0 / 0.25);
+    border-left: 3px solid var(--night-accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .whispers :global(li.appear) {
+    opacity: 0;
+    animation: whisper-in 0.6s ease forwards;
+  }
+
+  @keyframes whisper-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .lesson {
+    padding: var(--space-4);
+    margin-top: var(--space-4);
+    border: 1px dashed var(--night-border);
+    border-radius: var(--radius);
+  }
+
+  .scrolls {
+    padding: 0;
+    list-style: none;
+  }
+
+  .scrolls li {
+    padding: var(--space-3);
+    margin-bottom: var(--space-2);
+    border: 1px dashed var(--night-border);
+    border-radius: var(--radius);
+  }
+
+  .sigil {
+    margin-right: var(--space-2);
+  }
+
+  /* sparkle trail (spawned on <body> by Sparkles.ts) */
+  :global(.sparkle) {
+    position: fixed;
+    z-index: 50;
+    color: var(--night-glow);
+    pointer-events: none;
+    user-select: none;
+    animation: sparkle-fall 0.9s ease-out forwards;
+  }
+
+  @keyframes sparkle-fall {
+    to {
+      opacity: 0;
+      transform: translate(var(--drift, 0), 40px) rotate(90deg);
+    }
+  }
+</style>

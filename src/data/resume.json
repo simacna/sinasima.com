@@ -11,7 +11,7 @@
     {
       "id": "google",
       "org": "Google",
-      "role": "TODO",
+      "role": "Privacy Engineer",
       "start": "TODO",
       "end": null,
       "summary": "TODO",
@@ -74,5 +74,10 @@
       "demo": "http://www.codeskulptor.org/#user16_eT8y82Lnea_6.py"
     }
   ],
-  "skills": [{ "name": "TODO", "group": "TODO" }]
+  "skills": [
+    {
+      "name": "TODO",
+      "group": "TODO"
+    }
+  ]
 }
