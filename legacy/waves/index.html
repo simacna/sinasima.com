@@ -1,0 +1,246 @@
+<!doctype html>
+<html>
+<head>
+<title>sina</title>
+<link rel='shortcut icon' href='favicon.ico' type='image/x-icon'/ >
+</head>
+<body>
+<canvas id="canvas" width="500" height="500" style="width:100%; height:100%; position:fixed; left:0; top:0"></canvas>
+<!--<div id="cont" style="position: relative; z-index: 10; font-size: 40px; font-family: monospace; white-space: pre"></div>-->
+
+<script id="vertex-shader" type="x-shader/x-vertex">
+attribute vec2 a_position;
+varying vec2 v_position;
+void main() {
+  v_position = a_position;
+  gl_Position = vec4(2. * a_position - 1., 0, 1);
+}
+</script>
+
+<script id="fragment-shader" type="x-shader/x-fragment">
+precision mediump float;
+
+varying vec2 v_position;
+//uniform sampler2D u_snake;
+uniform float u_screen_width_ratio;
+//uniform vec2 u_mousepos;
+//uniform float u_mousestrength;
+
+struct Wave {
+  float angle;
+  float freq;
+  float phase;
+  float amplitude;
+};
+uniform Wave u_waves[$N_WAVES];
+
+float wave(vec2 p, Wave w) {
+  float arg = w.freq * (cos(w.angle)*p.x + sin(w.angle)*p.y);
+  return w.amplitude * cos(arg + w.phase);
+}
+
+float wavesum(vec2 p, Wave waves[$N_WAVES]) {
+  float sum = 0.0;
+  for (int i=0; i<$N_WAVES; ++i) {
+    sum += wave(p, waves[i]);
+  }
+  return 0.5 * (1. + cos(sum));
+}
+
+/*
+vec2 warp(vec2 pos, vec2 target, float amount, float decay) {
+  return pos + (target - pos) * amount * exp(-decay * distance(target, pos));
+}
+*/
+
+void main() {
+  vec2 p = 100. * (v_position - 0.5);
+  Wave waves[$N_WAVES];
+  for (int i=0; i<$N_WAVES; ++i) {
+    waves[i] = u_waves[i];
+  }
+  float r = wavesum(p, waves);
+  for (int i=0; i<$N_WAVES; ++i) {
+    waves[i].phase += 0.5;
+  }
+  float g = wavesum(p, waves);
+  for (int i=0; i<$N_WAVES; ++i) {
+    waves[i].phase += 0.5;
+  }
+  float b = wavesum(p, waves);
+  vec3 wave = vec3(r, g, b);
+
+  //vec2 screen_pos = v_position;
+  //screen_pos.y = u_screen_width_ratio * (1. - screen_pos.y);
+
+  //float snake = texture2D(u_snake, screen_pos + 0.01 * vec2(wave.r, wave.b)).a;
+
+  gl_FragColor = vec4(wave, 1.0);
+  //gl_FragColor = vec4(snake * wave + (1. - snake) * (1. - wave), 1.0);
+  //gl_FragColor = vec4(v_position, 1. - 5. * distance(v_position, u_mousepos), 1.0);
+}
+</script>
+
+<script>
+function makeShader(gl, shaderSource, shaderType) {
+  var shader = gl.createShader(shaderType);
+  gl.shaderSource(shader, shaderSource);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    var e = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw e;
+  }
+  return shader;
+}
+
+addEventListener("load", function() {
+
+  var waves = []; //, waveinfo = [];
+  function rand(k) { return 2 * k * (Math.random() - 0.5); }
+  for (var i=0; i<5; i++) {
+    var f = 0.3 + 0.1 * Math.random();
+    var w = {
+      freq: f,
+      amplitude: 0.4 + 0.4 * Math.random(),
+      angle: Math.random() * 2 * Math.PI,
+      angle_v: rand(0.04 * 2 * Math.PI),
+      phase: Math.random() * 2 * Math.PI,
+      phase_v: rand(2 * Math.PI),
+    };
+    waves.push(w);
+
+    var w2 = {
+      freq: 3 * f,
+      amplitude: 0.2 + 0.2 * Math.random(),
+      angle: w.angle,
+      angle_v: w.angle_v,
+      phase: Math.random() * 2 * Math.PI,
+      phase_v: 3 * w.phase_v,
+    };
+    waves.push(w2);
+    /*
+    var tn = document.createTextNode('');
+    var div = document.createElement('div');
+    div.style.position = "relative"
+    div.appendChild(tn);
+    cont.appendChild(div);
+    waveinfo.push(tn);
+    */
+  }
+
+  var canvas = document.getElementById("canvas");
+  //var cont = document.getElementById("cont");
+  var gl = canvas.getContext("experimental-webgl", {premultipliedAlpha: false});
+
+  /*
+  var img = new Image();
+  img.addEventListener("load", function() {
+    var tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, gl.ALPHA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    // gl.bindTexture(gl.TEXTURE_2D, null);
+  }, true);
+  img.src = "snake512.png";
+  */
+
+  var program = gl.createProgram();
+  gl.attachShader(program, makeShader(gl, document.getElementById("vertex-shader").text, gl.VERTEX_SHADER));
+  var fragShaderGLSL = document.getElementById("fragment-shader").text.replace(/\$N_WAVES/g, waves.length + '');
+  gl.attachShader(program, makeShader(gl, fragShaderGLSL, gl.FRAGMENT_SHADER));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    var e = gl.getProgramInfoLog(program);
+    gl.deleteProgram(program);
+    throw e;
+  }
+  gl.useProgram(program);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 0,1, 1,0, 1,1]), gl.STATIC_DRAW);
+  var positionLoc = gl.getAttribLocation(program, "a_position");
+  gl.enableVertexAttribArray(positionLoc);
+  gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+  UNIFORM_ATTRS = ["freq", "angle", "phase", "amplitude"];
+  waves.forEach(function (w, i) {
+    w.uniform_locs = {};
+    UNIFORM_ATTRS.forEach(function (u) {
+      w.uniform_locs[u] = gl.getUniformLocation(program, "u_waves[" + i + "]." + u);
+    });
+  });
+
+  //gl.uniform1i(gl.getUniformLocation(program, "u_snake"), 0);
+  var ratio_loc = gl.getUniformLocation(program, "u_screen_width_ratio");
+  function resized() {
+    gl.uniform1f(ratio_loc, Math.max(1.0, innerWidth / innerHeight));
+  }
+  resized();
+  addEventListener("resize", resized, true);
+
+  /*
+  var mousepos_loc = gl.getUniformLocation(program, "u_mousepos");
+  var mousemoved = false;
+  gl.uniform1f(mousestrength_loc, 1.0);
+  addEventListener("mousemove", function(e) {
+    mousemoved = true;
+    gl.uniform2f(mousepos_loc, e.clientX / innerWidth, 1 - e.clientY / innerWidth);
+  }, true);
+
+  var mousestrength_loc = gl.getUniformLocation(program, "u_mousestrength");
+  var pull = 0, mouse_t = 1;
+  */
+  animate_delta(function(dt) {
+    dt = Math.min(0.1, dt);
+    /*
+    if (mousemoved) {
+      mouse_t = 0;
+      mousemoved = false;
+    } else {
+      mouse_t += dt;
+    }
+    if (mouse_t < 0.1) {
+      pull += Math.min(1.0, 2.0 * dt) * (1.0 - pull);
+    } else {
+      pull -= Math.min(1.0, 2.0 * dt) * pull * (1.1 - pull);
+    }
+    gl.uniform1f(mousestrength_loc, pull);
+    */
+    waves.forEach(function (w, i) {
+      w.angle += dt * w.angle_v;
+      w.phase += dt * w.phase_v;
+      /*
+      w.freq += dt * w.freq_v;
+      w.freq_target += dt * (0.1 * (1 - w.freq_target) + (Math.random() - 0.5));
+      var freq_a = 0.5 * (w.freq_target - w.freq) - 0.3 * w.freq_v;
+      w.freq_v += dt * freq_a;
+      waveinfo[i].nodeValue = w.freq_target;//JSON.stringify(w);
+      waveinfo[i].parentNode.style.left = (50 * w.freq_target) + '%';
+      waveinfo[i+5].nodeValue = w.freq;
+      waveinfo[i+5].parentNode.style.left = (50 * w.freq) + '%';
+      */
+      UNIFORM_ATTRS.forEach(function (u) {
+        gl.uniform1f(w.uniform_locs[u], w[u]);
+      });
+    });
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0 /*start index*/, 4 /*count*/);
+  })
+}, true);
+
+function animate_delta(f) {
+  var last_ts;
+  function g(ts) {
+    if (last_ts != null) f((ts - last_ts) * 0.001);
+    last_ts = ts;
+    requestAnimationFrame(g);
+  }
+  requestAnimationFrame(g);
+}
+</script>
+<h1> HI I'M SINA </h1>
+</body>
+</html>

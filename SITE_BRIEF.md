@@ -1,5 +1,7 @@
 # sinasima.com rebuild: brief for Claude Code
 
+> **Amended:** see [`UPDATE_WAVES.md`](UPDATE_WAVES.md) — the hero is now a port of the recovered 2023–2025 WebGL waves homepage (`legacy/waves/`), and the 2015 clouds + bouncing headshot move to the 404 page as an easter egg.
+
 ## Goal
 
 Rebuild **sinasima.com** as an interactive, playful **personal site that works as Sina Sima's resume**. It should be fun to click around (D3 visualizations, motion, small easter eggs) and still give a recruiter the facts in under 10 seconds.
