@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { resume } from '../data/resume';
+---
+
+<Base
+  title={`Resume — ${resume.name}`}
+  description={`Resume of ${resume.name}: experience, education, and projects.`}
+>
+  <h1>Resume</h1>
+  <p class="placeholder">
+    The printable resume is built in Milestone 2 from
+    <code>src/data/resume.json</code>.
+  </p>
+</Base>
+
+<style>
+  .placeholder {
+    color: var(--color-ink-soft);
+  }
+</style>

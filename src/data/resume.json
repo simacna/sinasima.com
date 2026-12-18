@@ -1,0 +1,78 @@
+{
+  "name": "Sina Sima",
+  "tagline": "TODO: one-liner",
+  "location": "New York, NY",
+  "links": {
+    "github": "https://github.com/simacna",
+    "linkedin": "TODO",
+    "email": "TODO"
+  },
+  "experience": [
+    {
+      "id": "google",
+      "org": "Google",
+      "role": "TODO",
+      "start": "TODO",
+      "end": null,
+      "summary": "TODO",
+      "highlights": [],
+      "skills": []
+    },
+    {
+      "id": "gtp",
+      "org": "Good Time Pilates",
+      "role": "Co-owner & Operator",
+      "start": "TODO",
+      "end": null,
+      "summary": "Boutique reformer Pilates studio business with four NYC locations (Boerum Hill, Gowanus, LES, and a privates studio).",
+      "highlights": [
+        "TODO: e.g. opened the Gowanus studio (June 2025)",
+        "TODO"
+      ],
+      "skills": ["operations", "hiring & HR systems", "data analysis"]
+    }
+  ],
+  "education": [
+    {
+      "school": "TODO",
+      "degree": "B.S. Biochemistry; B.S. Chemistry; minor in Philosophy",
+      "start": "TODO",
+      "end": "TODO"
+    }
+  ],
+  "projects": [
+    {
+      "id": "rectangles",
+      "name": "Rectangles",
+      "year": 2015,
+      "stack": ["JavaScript"],
+      "summary": "Functional-style JS toy: draggable, recoloring rectangles.",
+      "demo": "/play#rectangles",
+      "repo": "https://github.com/simacna/Personal-site"
+    },
+    {
+      "id": "kevin-bacon",
+      "name": "Kevin Bacon",
+      "year": 2014,
+      "stack": ["PHP", "MySQL"],
+      "summary": "Query an IMDB database for degrees of Kevin Bacon.",
+      "repo": "https://github.com/simacna/Personal-site"
+    },
+    {
+      "id": "travels",
+      "name": "My Travels",
+      "year": 2015,
+      "stack": ["Ruby on Rails", "Google Maps API", "Instagram API"],
+      "summary": "Map of places I've been, with photos.",
+      "repo": "https://github.com/simacna/Traveled-places"
+    },
+    {
+      "id": "asteroids",
+      "name": "Asteroids",
+      "stack": ["Python"],
+      "summary": "Asteroids game built in CodeSkulptor.",
+      "demo": "http://www.codeskulptor.org/#user16_eT8y82Lnea_6.py"
+    }
+  ],
+  "skills": [{ "name": "TODO", "group": "TODO" }]
+}

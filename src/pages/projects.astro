@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { resume } from '../data/resume';
+---
+
+<Base
+  title={`Projects — ${resume.name}`}
+  description={`Projects by ${resume.name}, from 2014 experiments to today.`}
+>
+  <h1>Projects</h1>
+  <p class="note">Stack filters arrive in Milestone 5.</p>
+  <div class="grid">
+    {resume.projects.map((project) => <ProjectCard project={project} />)}
+  </div>
+</Base>
+
+<style>
+  .note {
+    color: var(--color-ink-soft);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-4);
+  }
+</style>

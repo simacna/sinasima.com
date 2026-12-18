@@ -1,0 +1,65 @@
+---
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Base from '../layouts/Base.astro';
+import { resume } from '../data/resume';
+
+const featured = resume.projects.slice(0, 4);
+---
+
+<Base
+  title="Sina Sima — New York City"
+  description="Sina Sima's personal site and interactive resume."
+>
+  <Hero />
+
+  <section aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading">Timeline</h2>
+    <p class="placeholder">
+      Interactive career timeline coming in Milestone 3.
+    </p>
+  </section>
+
+  <section aria-labelledby="skills-heading">
+    <h2 id="skills-heading">Skills</h2>
+    <p class="placeholder">Skills graph coming in Milestone 4.</p>
+  </section>
+
+  <section aria-labelledby="projects-heading">
+    <h2 id="projects-heading">Projects</h2>
+    <div class="grid">
+      {featured.map((project) => <ProjectCard project={project} />)}
+    </div>
+    <p><a href="/projects">All projects →</a></p>
+  </section>
+
+  <section class="cta" aria-label="Get in touch">
+    <a href="/resume">View plain resume</a>
+    <a href="/resume.pdf">Download PDF</a>
+    <a href={resume.links.github}>GitHub</a>
+  </section>
+</Base>
+
+<style>
+  .placeholder {
+    padding: var(--space-8);
+    color: var(--color-ink-soft);
+    text-align: center;
+    background: color-mix(in srgb, var(--color-sky) 25%, transparent);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding: var(--space-8) 0;
+  }
+</style>

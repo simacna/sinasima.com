@@ -1,0 +1,24 @@
+---
+/**
+ * Home-page hero. Milestone 1 placeholder: name + tagline only.
+ * Milestone 2 adds the drifting clouds and bouncing headshot
+ * (modern CSS/Web Animations ports of the 2015 site).
+ */
+import { isTodo, resume } from '../data/resume';
+---
+
+<section class="hero">
+  <h1><strong>Hi!</strong> I'm {resume.name}.</h1>
+  {!isTodo(resume.tagline) && <p>{resume.tagline}</p>}
+  <p class="location">{resume.location}</p>
+</section>
+
+<style>
+  .hero {
+    padding: var(--space-16) 0;
+  }
+
+  .location {
+    color: var(--color-ink-soft);
+  }
+</style>

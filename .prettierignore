@@ -1,0 +1,4 @@
+legacy/
+dist/
+.astro/
+node_modules/
