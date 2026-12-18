@@ -6,9 +6,12 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Full-bleed page: no main padding or footer, nav overlaid and hidden
+   *  until hover or keyboard focus. Used by the waves homepage. */
+  immersive?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, immersive = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -28,19 +31,23 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary" />
     <meta name="generator" content={Astro.generator} />
   </head>
-  <body>
+  <body class:list={{ immersive }}>
     <a href="#main" class="skip-link">Skip to content</a>
     <Nav />
     <main id="main">
       <slot />
     </main>
-    <footer>
-      <p>
-        © {new Date().getFullYear()}
-        {resume.name} · <a href={resume.links.github}>GitHub</a> ·
-        <a href="/resume">Resume</a>
-      </p>
-    </footer>
+    {
+      !immersive && (
+        <footer>
+          <p>
+            © {new Date().getFullYear()}
+            {resume.name} · <a href={resume.links.github}>GitHub</a> ·
+            <a href="/resume">Resume</a>
+          </p>
+        </footer>
+      )
+    }
   </body>
 </html>
 

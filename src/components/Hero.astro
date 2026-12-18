@@ -1,21 +1,17 @@
 ---
 /**
- * Home-page hero: text over the WebGL waves shader (a port of the
- * 2023–2025 homepage, see src/components/viz/Waves.ts). With no WebGL,
- * the CSS gradient behind the canvas shows instead. Press R to re-roll
- * the waves.
+ * Full-screen home hero: the WebGL waves shader (see viz/Waves.ts) filling
+ * the viewport, like the 2023–2025 site. "Hi! I'm Sina Sima." fades in
+ * after a beat, holds for about a second, and fades out. Under
+ * prefers-reduced-motion the text simply stays visible. Press R to
+ * re-roll the waves.
  */
-import { isTodo, resume } from '../data/resume';
+import { resume } from '../data/resume';
 ---
 
 <section class="hero">
   <canvas id="waves-canvas" aria-hidden="true"></canvas>
-  <div class="card">
-    <h1><strong>Hi!</strong> I'm {resume.name}.</h1>
-    {!isTodo(resume.tagline) && <p class="tagline">{resume.tagline}</p>}
-    <p class="location">{resume.location}</p>
-  </div>
-  <p class="hint" aria-hidden="true">press <kbd>R</kbd> to re-roll the waves</p>
+  <h1 class="intro"><strong>Hi!</strong> I'm {resume.name}.</h1>
 </section>
 
 <script>
@@ -37,10 +33,9 @@ import { isTodo, resume } from '../data/resume';
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 24rem;
-    padding: var(--space-16) var(--space-4);
+    width: 100%;
+    height: 100svh;
     overflow: hidden;
-    border-radius: var(--radius);
     /* fallback when WebGL is unavailable */
     background: linear-gradient(
       130deg,
@@ -57,49 +52,45 @@ import { isTodo, resume } from '../data/resume';
     height: 100%;
   }
 
-  .card {
+  .intro {
     position: relative;
-    max-width: 36rem;
-    padding: var(--space-6) var(--space-8);
-    text-align: center;
-    background: rgb(255 255 255 / 0.78);
-    backdrop-filter: blur(6px);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-soft);
-  }
-
-  h1 {
     margin: 0;
-  }
-
-  .tagline {
-    font-size: var(--text-lg);
-  }
-
-  .location {
-    margin-bottom: 0;
-    color: var(--color-ink-soft);
-  }
-
-  .hint {
-    position: absolute;
-    right: var(--space-4);
-    bottom: 0;
-    padding: var(--space-1) var(--space-2);
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-sm);
+    padding: 0 var(--space-4);
+    font-family: var(--font-body);
+    font-size: clamp(2.5rem, 9vw, 7rem);
+    text-align: center;
     color: var(--color-ink);
-    background: rgb(255 255 255 / 0.6);
-    border-radius: var(--radius);
+    text-shadow:
+      0 0 14px rgb(255 255 255 / 0.95),
+      0 0 40px rgb(255 255 255 / 0.85),
+      0 0 70px rgb(255 255 255 / 0.7);
+    opacity: 0;
+    animation: intro 3s ease-in-out 1 forwards;
   }
 
-  kbd {
-    font-family: var(--font-mono);
+  /* invisible → fade in at 1s → hold ~1s → gone */
+  @keyframes intro {
+    0% {
+      opacity: 0;
+    }
+    33% {
+      opacity: 0;
+    }
+    47% {
+      opacity: 1;
+    }
+    83% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
   }
 
-  @media (max-width: 40rem) {
-    .hint {
-      display: none;
+  @media (prefers-reduced-motion: reduce) {
+    .intro {
+      animation: none;
+      opacity: 1;
     }
   }
 </style>
