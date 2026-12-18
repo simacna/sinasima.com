@@ -7,8 +7,8 @@
  * over. Under prefers-reduced-motion the fades are instant (global rule).
  * Press R to re-roll the waves.
  *
- * The greeting is set in Mystic Dream (Envato) with a sans-serif fallback
- * until the font files land in public/fonts/.
+ * The greeting is set in Bandito (variable, public/fonts/bandito-vf.ttf;
+ * demo license is personal-use only — see public/fonts/README.txt).
  */
 import { resume } from '../data/resume';
 
@@ -49,10 +49,9 @@ const firstName = resume.name.split(' ')[0];
 
 <style>
   @font-face {
-    font-family: 'Mystic Dream';
-    src:
-      url('/fonts/mystic-dream.woff2') format('woff2'),
-      url('/fonts/mystic-dream.woff') format('woff');
+    font-family: 'Bandito';
+    src: url('/fonts/bandito-vf.ttf') format('truetype-variations');
+    font-weight: 300 900;
     font-display: swap;
   }
 
@@ -76,8 +75,8 @@ const firstName = resume.name.split(' ')[0];
   .intro {
     margin: 0;
     padding: 0 var(--space-4);
-    font-family: 'Mystic Dream', var(--font-body);
-    font-weight: 400;
+    font-family: 'Bandito', var(--font-body);
+    font-weight: 700;
     font-size: clamp(2.5rem, 9vw, 7.5rem);
     line-height: 1.1;
     text-align: center;
