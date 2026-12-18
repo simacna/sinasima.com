@@ -1,21 +1,232 @@
 ---
+/**
+ * Plain, printable resume. Everything renders from src/data/resume.json;
+ * fields still holding TODO placeholders are visibly marked on screen and
+ * hidden in print.
+ */
 import Base from '../layouts/Base.astro';
-import { resume } from '../data/resume';
+import { isTodo, resume } from '../data/resume';
+
+const fmt = (value: string | null): string => {
+  if (value === null) return 'present';
+  if (isTodo(value)) return '…';
+  const [year, month] = value.split('-');
+  if (!month) return year ?? value;
+  const date = new Date(Number(year), Number(month) - 1);
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+};
+
+const skillGroups = [...new Set(resume.skills.map((s) => s.group))];
+const realSkills = resume.skills.filter(
+  (s) => !isTodo(s.name) && !isTodo(s.group),
+);
 ---
 
 <Base
   title={`Resume — ${resume.name}`}
   description={`Resume of ${resume.name}: experience, education, and projects.`}
 >
-  <h1>Resume</h1>
-  <p class="placeholder">
-    The printable resume is built in Milestone 2 from
-    <code>src/data/resume.json</code>.
-  </p>
+  <article class="resume">
+    <header>
+      <h1>{resume.name}</h1>
+      <p class="contact">
+        {resume.location}
+        · <a href={resume.links.github}>GitHub</a>
+        {
+          !isTodo(resume.links.linkedin) && (
+            <>
+              · <a href={resume.links.linkedin}>LinkedIn</a>
+            </>
+          )
+        }
+        {
+          !isTodo(resume.links.email) && (
+            <>
+              ·{' '}
+              <a href={`mailto:${resume.links.email}`}>{resume.links.email}</a>
+            </>
+          )
+        }
+      </p>
+      {!isTodo(resume.tagline) && <p>{resume.tagline}</p>}
+      <p class="no-print">
+        <a href="/resume.pdf">Download PDF</a> · or print this page — it's styled
+        for paper.
+      </p>
+    </header>
+
+    <section aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      {
+        resume.experience.map((job) => (
+          <div class="entry">
+            <div class="entry-head">
+              <h3>
+                {isTodo(job.role) ? (
+                  <mark class="todo">role TBD</mark>
+                ) : (
+                  job.role
+                )}
+                · {job.org}
+              </h3>
+              <p class="dates">
+                {fmt(job.start)} – {fmt(job.end)}
+              </p>
+            </div>
+            {!isTodo(job.summary) && <p>{job.summary}</p>}
+            {job.highlights.filter((h) => !isTodo(h)).length > 0 && (
+              <ul>
+                {job.highlights
+                  .filter((h) => !isTodo(h))
+                  .map((h) => (
+                    <li>{h}</li>
+                  ))}
+              </ul>
+            )}
+            {job.skills.length > 0 && (
+              <p class="skills-line">{job.skills.join(' · ')}</p>
+            )}
+          </div>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="education-heading">
+      <h2 id="education-heading">Education</h2>
+      {
+        resume.education.map((edu) => (
+          <div class="entry">
+            <div class="entry-head">
+              <h3>
+                {isTodo(edu.school) ? (
+                  <mark class="todo">school TBD</mark>
+                ) : (
+                  edu.school
+                )}
+              </h3>
+              <p class="dates">
+                {fmt(edu.start)} – {fmt(edu.end)}
+              </p>
+            </div>
+            <p>{edu.degree}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <section aria-labelledby="resume-projects-heading">
+      <h2 id="resume-projects-heading">Projects</h2>
+      <ul>
+        {
+          resume.projects.map((project) => (
+            <li>
+              <strong>{project.name}</strong>
+              {project.year && ` (${project.year})`} — {project.summary}
+              <span class="skills-line"> {project.stack.join(', ')}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {
+      realSkills.length > 0 && (
+        <section aria-labelledby="skills-list-heading">
+          <h2 id="skills-list-heading">Skills</h2>
+          {skillGroups
+            .filter((g) => !isTodo(g))
+            .map((group) => (
+              <p>
+                <strong>{group}:</strong>{' '}
+                {realSkills
+                  .filter((s) => s.group === group)
+                  .map((s) => s.name)
+                  .join(', ')}
+              </p>
+            ))}
+        </section>
+      )
+    }
+  </article>
 </Base>
 
 <style>
-  .placeholder {
+  .resume {
+    max-width: 46rem;
+  }
+
+  h1 {
+    margin-bottom: var(--space-1);
+  }
+
+  .contact {
+    margin-top: 0;
     color: var(--color-ink-soft);
+  }
+
+  h2 {
+    padding-bottom: var(--space-1);
+    font-size: var(--text-xl);
+    border-bottom: 2px solid var(--color-sky);
+  }
+
+  .entry {
+    margin-bottom: var(--space-6);
+  }
+
+  .entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--text-lg);
+  }
+
+  .dates {
+    margin: 0;
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  .skills-line {
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+
+  .todo {
+    padding: 0 var(--space-1);
+    background: var(--color-peach);
+    border-radius: 4px;
+  }
+
+  @media print {
+    .no-print,
+    .todo {
+      display: none;
+    }
+
+    .resume {
+      max-width: none;
+      font-size: 11pt;
+    }
+
+    h2 {
+      border-bottom-color: #000;
+    }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    .entry {
+      margin-bottom: 12pt;
+      break-inside: avoid;
+    }
   }
 </style>

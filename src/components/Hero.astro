@@ -1,24 +1,105 @@
 ---
 /**
- * Home-page hero. Milestone 1 placeholder: name + tagline only.
- * Milestone 2 adds the drifting clouds and bouncing headshot
- * (modern CSS/Web Animations ports of the 2015 site).
+ * Home-page hero: text over the WebGL waves shader (a port of the
+ * 2023–2025 homepage, see src/components/viz/Waves.ts). With no WebGL,
+ * the CSS gradient behind the canvas shows instead. Press R to re-roll
+ * the waves.
  */
 import { isTodo, resume } from '../data/resume';
 ---
 
 <section class="hero">
-  <h1><strong>Hi!</strong> I'm {resume.name}.</h1>
-  {!isTodo(resume.tagline) && <p>{resume.tagline}</p>}
-  <p class="location">{resume.location}</p>
+  <canvas id="waves-canvas" aria-hidden="true"></canvas>
+  <div class="card">
+    <h1><strong>Hi!</strong> I'm {resume.name}.</h1>
+    {!isTodo(resume.tagline) && <p class="tagline">{resume.tagline}</p>}
+    <p class="location">{resume.location}</p>
+  </div>
+  <p class="hint" aria-hidden="true">press <kbd>R</kbd> to re-roll the waves</p>
 </section>
+
+<script>
+  import { initWaves } from './viz/Waves';
+
+  const canvas = document.getElementById('waves-canvas');
+  if (canvas instanceof HTMLCanvasElement) {
+    try {
+      initWaves(canvas);
+    } catch {
+      canvas.remove(); // shader failure: let the CSS gradient show
+    }
+  }
+</script>
 
 <style>
   .hero {
-    padding: var(--space-16) 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24rem;
+    padding: var(--space-16) var(--space-4);
+    overflow: hidden;
+    border-radius: var(--radius);
+    /* fallback when WebGL is unavailable */
+    background: linear-gradient(
+      130deg,
+      var(--color-sky) 0%,
+      var(--color-lavender) 45%,
+      var(--color-peach) 100%
+    );
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .card {
+    position: relative;
+    max-width: 36rem;
+    padding: var(--space-6) var(--space-8);
+    text-align: center;
+    background: rgb(255 255 255 / 0.78);
+    backdrop-filter: blur(6px);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .tagline {
+    font-size: var(--text-lg);
   }
 
   .location {
+    margin-bottom: 0;
     color: var(--color-ink-soft);
+  }
+
+  .hint {
+    position: absolute;
+    right: var(--space-4);
+    bottom: 0;
+    padding: var(--space-1) var(--space-2);
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    background: rgb(255 255 255 / 0.6);
+    border-radius: var(--radius);
+  }
+
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  @media (max-width: 40rem) {
+    .hint {
+      display: none;
+    }
   }
 </style>

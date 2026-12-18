@@ -15,6 +15,7 @@ If either file is missing, stop and ask Sina.
 ## 2. What the waves page is
 
 `legacy/waves/index.html` is one file with no dependencies:
+
 - A full-screen `<canvas>` with a **WebGL fragment shader**. **Ten plane waves** (5 base waves plus 5 harmonics at 3× frequency) are summed per pixel. Each wave has a frequency, amplitude, angle and phase, and the angles and phases drift over time, so the interference pattern slowly flows.
 - **Color:** the R, G and B channels evaluate the same wave sum at phase offsets of +0, +0.5 and +1.0, each mapped with `0.5*(1+cos(sum))`. This is why the colors shift slowly.
 - Wave parameters are randomized on each load.

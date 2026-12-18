@@ -154,3 +154,20 @@ main {
 .skip-link:focus-visible {
   top: var(--space-2);
 }
+
+@media print {
+  nav,
+  footer,
+  .skip-link {
+    display: none;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+}
